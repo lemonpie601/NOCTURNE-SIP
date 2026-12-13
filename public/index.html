@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>심야 음료점 : 03:14 — NOCTURNE SIP</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="canvas-container"></div>
+
+    <!-- Atmospheric Overlays -->
+    <div id="crt-overlay"></div>
+    <div id="sanity-vignette"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- HUD (shown during shift) -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-panel">
+          <div class="hud-day" id="hud-day">DAY 1 / 5</div>
+          <div class="hud-clock" id="hud-clock">00:00</div>
+        </div>
+
+        <div class="hud-panel hud-finance">
+          <div>
+            <span class="label">금일 매출</span>
+            <strong id="hud-day-money">₩0</strong>
+            <span class="sub" id="hud-target-money">/ ₩24,000</span>
+          </div>
+          <div>
+            <span class="label">보유 자금</span>
+            <strong id="hud-wallet">₩0</strong>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-sanity-box">
+          <div class="sanity-header">
+            <span class="label">정신력 (SANITY)</span>
+            <strong id="hud-sanity-val">100%</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill sanity-fill" id="hud-sanity-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hazard Alerts -->
+      <div id="hazard-banner" class="hidden"></div>
+
+      <!-- Customer Order Dialogue -->
+      <div id="customer-box" class="hidden">
+        <div class="customer-tag">창밖 손님 주문</div>
+        <div id="customer-dialogue">...</div>
+        <div class="patience-track">
+          <div id="customer-patience-bar"></div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="toast-box" class="hidden"></div>
+
+      <!-- Crosshair & Interact Prompt -->
+      <div id="crosshair">
+        <div class="dot"></div>
+        <div id="interact-prompt" class="hidden"></div>
+      </div>
+
+      <!-- Bottom Status: Held Cup + Blender + Quick Controls -->
+      <div class="hud-bottom">
+        <div class="hud-panel cup-status" id="cup-status-panel">
+          <div class="label">현재 들고 있는 컵</div>
+          <div id="cup-status-text">없음 — 정면 왼쪽에서 컵을 집으세요</div>
+        </div>
+
+        <div class="hud-panel blender-status hidden" id="blender-panel">
+          <div class="label">블렌더 작동 중...</div>
+          <div class="bar-track">
+            <div class="bar-fill blender-fill" id="blender-bar"></div>
+          </div>
+        </div>
+
+        <div class="hud-panel controls-hint">
+          <span><b>WASD</b> 이동</span>
+          <span><b>클릭 / E</b> 상호작용</span>
+          <span><b>R</b> 수칙 보기</span>
+          <span><b>M</b> 음소거</span>
+          <span><b>ESC</b> 일시정지</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="title-screen" class="modal-screen">
+      <div class="modal-card title-card">
+        <div class="neon-badge">24H NIGHT BEVERAGE KIOSK</div>
+        <h1>심야 음료점 : <span>03:14</span></h1>
+        <p class="tagline">
+          안개 낀 국도변 낡은 심야 주스 바.<br />
+          새벽 0시부터 6시까지 음료를 팔아 목표 매출을 채우세요.<br />
+          단, 창문 너머로 찾아오는 손님 중 일부는 <b>인간이 아닙니다.</b>
+        </p>
+
+        <div class="howto-grid">
+          <div class="howto-item">
+            <strong>1. 음료 제조</strong>
+            <span>컵 집기 → 좌측 원액 따르기 → 토핑 추가 → 블렌더 믹싱 → 정면 트레이 서빙</span>
+          </div>
+          <div class="howto-item">
+            <strong>2. 기괴한 수칙</strong>
+            <span>손님의 얼굴·눈 깜박임·목 각도를 유심히 관찰하고 벽면의 야간 수칙을 지키세요.</span>
+          </div>
+          <div class="howto-item">
+            <strong>3. 돌발 위협</strong>
+            <span>정전이 오면 뒤편 <b>차단기</b>를 올리고, 창문 노크·3안 손님은 <b>셔터</b>로 막으세요.</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">야간 교대 시작하기</button>
+      </div>
+    </div>
+
+    <!-- Shift Rules Modal -->
+    <div id="rules-modal" class="modal-screen hidden">
+      <div class="modal-card rules-card">
+        <h2>야간 근무 수칙 (전임자 메모)</h2>
+        <p class="muted">밤이 깊어질수록 더 많은 이상체가 찾아옵니다. 현재 일차에 해금된 수칙입니다.</p>
+        <ul id="rules-list" class="rules-list"></ul>
+        <button id="btn-close-rules" class="btn-primary">닫고 근무 계속하기 (R)</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-screen hidden">
+      <div class="modal-card small-card">
+        <h2>일시정지</h2>
+        <p class="muted">시점 조작을 재개하려면 아래 버튼을 누르세요.</p>
+        <div class="btn-stack">
+          <button id="btn-resume" class="btn-primary">계속 플레이</button>
+          <button id="btn-pause-rules" class="btn-secondary">야간 근무 수칙 보기</button>
+          <button id="btn-toggle-mute" class="btn-secondary">사운드: ON</button>
+          <button id="btn-restart-pause" class="btn-danger">처음부터 다시 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-Shift Shop Modal -->
+    <div id="shop-modal" class="modal-screen hidden">
+      <div class="modal-card shop-card">
+        <div class="shop-header">
+          <div>
+            <div class="neon-badge" id="shop-day-badge">DAY 1 교대 종료 — 06:00</div>
+            <h2 id="shop-title">야간 정산 & 부스 업그레이드</h2>
+          </div>
+          <div class="shop-wallet-box">
+            <span class="label">보유 자금</span>
+            <strong id="shop-wallet">₩0</strong>
+          </div>
+        </div>
+
+        <div id="shop-summary" class="shop-summary"></div>
+        <div id="shop-new-rule" class="new-rule-callout hidden"></div>
+        <div id="upgrade-grid" class="upgrade-grid"></div>
+
+        <div class="shop-footer">
+          <button id="btn-next-day" class="btn-primary">다음 날 심야 교대 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ending / Game Over Modal -->
+    <div id="ending-modal" class="modal-screen hidden">
+      <div class="modal-card ending-card">
+        <div class="neon-badge" id="ending-badge">ENDING</div>
+        <h2 id="ending-title">...</h2>
+        <p id="ending-desc" class="ending-desc"></p>
+        <div id="ending-stats" class="ending-stats"></div>
+        <button id="btn-play-again" class="btn-primary">새로운 계약서 쓰기 (다시 시작)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

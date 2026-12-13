@@ -1,0 +1,15 @@
+{
+  "name": "nocturne-sip-0314",
+  "version": "1.0.0",
+  "private": true,
+  "description": "심야 음료점 : 03:14 - 1인칭 3D 기괴한 공포 음료 타이쿤 (Cloudflare 배포용)",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "dev:local": "npx serve public -l 8787",
+    "deploy": "npx wrangler deploy",
+    "deploy:pages": "npx wrangler pages deploy public --project-name nocturne-sip-0314"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
