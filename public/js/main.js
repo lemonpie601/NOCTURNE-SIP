@@ -30,6 +30,7 @@ const hudWallet = document.getElementById('hud-wallet');
 const hudSanityVal = document.getElementById('hud-sanity-val');
 const hudSanityBar = document.getElementById('hud-sanity-bar');
 const sanityVignette = document.getElementById('sanity-vignette');
+const sanityScribbles = document.getElementById('sanity-scribbles');
 const flashOverlay = document.getElementById('flash-overlay');
 
 const hazardBanner = document.getElementById('hazard-banner');
@@ -197,9 +198,7 @@ window.addEventListener('mouseup', () => {
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 
 window.addEventListener('resize', () => {
-  world.camera.aspect = canvasContainer.clientWidth / canvasContainer.clientHeight;
-  world.camera.updateProjectionMatrix();
-  world.renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+  world.resizePSX();
 });
 
 function requestLock() {
@@ -235,8 +234,8 @@ function triggerHorrorFlash() {
 
 function toggleMute() {
   sound.setMuted(!sound.muted);
-  btnToggleMute.textContent = `사운드: ${sound.muted ? 'OFF' : 'ON'}`;
-  showToast(sound.muted ? '사운드 음소거됨' : '사운드 켜짐', false, 1.5);
+  btnToggleMute.textContent = `소리: ${sound.muted ? '꺼짐' : '켜짐'}`;
+  showToast(sound.muted ? '사운드 꺼짐' : '사운드 켜짐', false, 1.5);
 }
 
 function updateCupHUD() {
@@ -267,10 +266,15 @@ function updateFinanceAndSanityHUD() {
   hudSanityBar.classList.toggle('warn', s <= 55 && s > 28);
   hudSanityBar.classList.toggle('danger', s <= 28);
 
-  const darkAlpha = 0.68 + ((100 - s) / 100) * 0.28;
-  const redGlow = s < 45 ? `inset 0 0 ${Math.round((45 - s) * 2.5)}px rgba(170, 12, 24, 0.55)` : 'none';
-  sanityVignette.style.background = `radial-gradient(circle at center, transparent ${36 + s * 0.16}%, rgba(0, 0, 0, ${darkAlpha}) 100%)`;
+  const darkAlpha = 0.72 + ((100 - s) / 100) * 0.25;
+  const redGlow = s < 50 ? `inset 0 0 ${Math.round((50 - s) * 2.8)}px rgba(155, 10, 18, 0.58)` : 'none';
+  sanityVignette.style.background = `radial-gradient(circle at center, transparent ${34 + s * 0.16}%, rgba(0, 0, 0, ${darkAlpha}) 100%)`;
   sanityVignette.style.boxShadow = redGlow;
+
+  if (sanityScribbles) {
+    const scribbleAlpha = s < 65 ? Math.min(0.92, (65 - s) / 55) : 0;
+    sanityScribbles.style.opacity = String(scribbleAlpha);
+  }
 }
 
 function formatShiftClock(elapsedSec, totalSec) {
@@ -438,7 +442,10 @@ function openShopModal(cfg, passedQuota) {
   hudEl.classList.add('hidden');
   shopModal.classList.remove('hidden');
 
-  shopDayBadge.textContent = `DAY ${cfg.day} 교대 종료 — 06:00`;
+  if (sanityScribbles) {
+    sanityScribbles.style.opacity = '0';
+  }
+  shopDayBadge.textContent = `DAY ${cfg.day} 마감 — 06:00`;
   shopWallet.textContent = `₩${state.wallet.toLocaleString()}`;
   shopSummary.innerHTML = `
     <div>금일 매출: <strong>₩${state.dayMoney.toLocaleString()}</strong> / 목표 ₩${cfg.targetMoney.toLocaleString()} (${passedQuota ? '달성 완료' : '보유 자금으로 차액 보전'})</div>
@@ -506,6 +513,9 @@ function triggerEnding(badge, title, desc) {
   exitLock();
 
   hudEl.classList.add('hidden');
+  if (sanityScribbles) {
+    sanityScribbles.style.opacity = '0';
+  }
   shopModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
   rulesModal.classList.add('hidden');

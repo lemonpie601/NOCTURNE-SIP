@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>심야 음료점 : 03:14 — NOCTURNE SIP</title>
+  <title>심야 음료점 : 03:14 — NOCTURNE SIP (PSX)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="./css/style.css" />
   <script type="importmap">
     {
@@ -14,37 +20,60 @@
   </script>
 </head>
 <body>
+  <!-- Hidden SVG filters for hand-drawn sketchy ink wobble -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="ink-wobble">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" />
+      </filter>
+    </defs>
+  </svg>
+
   <div id="game-root">
     <div id="canvas-container"></div>
 
-    <!-- Atmospheric Overlays -->
+    <!-- PSX CRT Scanlines + Vignette + Flash -->
     <div id="crt-overlay"></div>
     <div id="sanity-vignette"></div>
     <div id="flash-overlay"></div>
 
-    <!-- HUD (shown during shift) -->
+    <!-- Low-Sanity Frantic Notebook Scribbles Overlay -->
+    <div id="sanity-scribbles" aria-hidden="true">
+      <span class="scribble s1">눈을 깜박이지 않아...</span>
+      <span class="scribble s2">석류 주지 마!!</span>
+      <span class="scribble s3">뒤돌아봐 차단기</span>
+      <span class="scribble s4">그건 손님이 아니야</span>
+      <span class="scribble s5">03:14  03:14  03:14</span>
+      <span class="scribble s6">셔터 내려 셔터 내려</span>
+    </div>
+
+    <!-- HUD (Torn Notebook Scraps taped to the viewport edges) -->
     <div id="hud" class="hidden">
       <div class="hud-top">
-        <div class="hud-panel">
+        <div class="paper-scrap tilt-left">
+          <div class="tape"></div>
           <div class="hud-day" id="hud-day">DAY 1 / 5</div>
           <div class="hud-clock" id="hud-clock">00:00</div>
         </div>
 
-        <div class="hud-panel hud-finance">
+        <div class="paper-scrap hud-finance tilt-slight">
+          <div class="tape"></div>
           <div>
-            <span class="label">금일 매출</span>
+            <span class="label">오늘 장부</span>
             <strong id="hud-day-money">₩0</strong>
             <span class="sub" id="hud-target-money">/ ₩24,000</span>
           </div>
           <div>
-            <span class="label">보유 자금</span>
+            <span class="label">남은 돈</span>
             <strong id="hud-wallet">₩0</strong>
           </div>
         </div>
 
-        <div class="hud-panel hud-sanity-box">
+        <div class="paper-scrap hud-sanity-box tilt-right">
+          <div class="tape"></div>
           <div class="sanity-header">
-            <span class="label">정신력 (SANITY)</span>
+            <span class="label">정신 상태</span>
             <strong id="hud-sanity-val">100%</strong>
           </div>
           <div class="bar-track">
@@ -53,115 +82,140 @@
         </div>
       </div>
 
-      <!-- Hazard Alerts -->
+      <!-- Frantic Red Marker Hazard Warning -->
       <div id="hazard-banner" class="hidden"></div>
 
-      <!-- Customer Order Dialogue -->
+      <!-- Customer Order Note Scrap -->
       <div id="customer-box" class="hidden">
-        <div class="customer-tag">창밖 손님 주문</div>
+        <div class="tape"></div>
+        <div class="customer-tag">창밖에서 들린 목소리...</div>
         <div id="customer-dialogue">...</div>
         <div class="patience-track">
           <div id="customer-patience-bar"></div>
         </div>
       </div>
 
-      <!-- Toast Feedback -->
+      <!-- Toast Feedback Scrap -->
       <div id="toast-box" class="hidden"></div>
 
-      <!-- Crosshair & Interact Prompt -->
+      <!-- Hand-drawn Ink Crosshair -->
       <div id="crosshair">
-        <div class="dot"></div>
+        <svg class="crosshair-svg" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <path d="M14 4 L14 10 M14 18 L14 24 M4 14 L10 14 M18 14 L24 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.6" fill="none" />
+        </svg>
         <div id="interact-prompt" class="hidden"></div>
       </div>
 
-      <!-- Bottom Status: Held Cup + Blender + Quick Controls -->
+      <!-- Bottom Status Scraps -->
       <div class="hud-bottom">
-        <div class="hud-panel cup-status" id="cup-status-panel">
-          <div class="label">현재 들고 있는 컵</div>
-          <div id="cup-status-text">없음 — 정면 왼쪽에서 컵을 집으세요</div>
+        <div class="paper-scrap cup-status tilt-slight" id="cup-status-panel">
+          <div class="label">손에 든 컵 메모</div>
+          <div id="cup-status-text">비어 있음 — 정면 왼쪽에서 컵 집기</div>
         </div>
 
-        <div class="hud-panel blender-status hidden" id="blender-panel">
-          <div class="label">블렌더 작동 중...</div>
+        <div class="paper-scrap blender-status hidden" id="blender-panel">
+          <div class="label">블렌더 돌아가는 중!!</div>
           <div class="bar-track">
             <div class="bar-fill blender-fill" id="blender-bar"></div>
           </div>
         </div>
 
-        <div class="hud-panel controls-hint">
+        <div class="paper-scrap controls-hint tilt-right">
           <span><b>WASD</b> 이동</span>
-          <span><b>클릭 / E</b> 상호작용</span>
-          <span><b>R</b> 수칙 보기</span>
-          <span><b>M</b> 음소거</span>
-          <span><b>ESC</b> 일시정지</span>
+          <span><b>클릭/E</b> 만지기</span>
+          <span><b>R</b> 수칙 공책</span>
+          <span><b>M</b> 소리</span>
+          <span><b>ESC</b> 멈춤</span>
         </div>
       </div>
     </div>
 
-    <!-- Title Screen -->
+    <!-- Title Screen: Torn Horror Notebook Cover -->
     <div id="title-screen" class="modal-screen">
-      <div class="modal-card title-card">
-        <div class="neon-badge">24H NIGHT BEVERAGE KIOSK</div>
-        <h1>심야 음료점 : <span>03:14</span></h1>
+      <div class="notebook-page title-card">
+        <div class="coffee-stain"></div>
+        <div class="title-header-row">
+          <div class="title-copy">
+            <div class="stamp-badge">PSX 1인칭 공포 타이쿤 // 전임자 인수인계장</div>
+            <h1>심야 음료점 : <span>03:14</span></h1>
+            <p class="scratched-note"><s>아무 일도 없을 거야</s> → 절대 6시 전에 나가지 마라</p>
+          </div>
+          <!-- Hand-drawn horror cup doodle -->
+          <svg class="doodle-cup" viewBox="0 0 120 140" width="108" height="126" aria-hidden="true">
+            <path d="M72 8 L60 44" stroke="#1b1815" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M26 42 L94 40 L84 124 L36 125 Z" fill="#c9bfa5" stroke="#1b1815" stroke-width="3" stroke-linejoin="round" />
+            <path d="M31 62 Q60 54 89 63 L83 122 L37 123 Z" fill="#8f141e" opacity="0.82" />
+            <ellipse cx="60" cy="41" rx="34" ry="7" fill="#dfd7bf" stroke="#1b1815" stroke-width="2.5" />
+            <!-- Creepy eyeball pearl floating in the drink -->
+            <circle cx="52" cy="86" r="10" fill="#f2eee2" stroke="#1b1815" stroke-width="2.2" />
+            <circle cx="53" cy="86" r="4" fill="#141110" />
+            <circle cx="71" cy="102" r="7" fill="#f2eee2" stroke="#1b1815" stroke-width="2" />
+            <circle cx="70" cy="102" r="2.8" fill="#141110" />
+            <path d="M18 118 Q10 95 20 75" stroke="#8f141e" stroke-width="1.8" fill="none" stroke-dasharray="3 3" />
+          </svg>
+        </div>
+
         <p class="tagline">
-          안개 낀 국도변 낡은 심야 주스 바.<br />
-          새벽 0시부터 6시까지 음료를 팔아 목표 매출을 채우세요.<br />
-          단, 창문 너머로 찾아오는 손님 중 일부는 <b>인간이 아닙니다.</b>
+          안개 낀 국도변 낡은 심야 주스 부스.<br />
+          새벽 0시부터 6시까지 음료를 팔아 목표 매출을 채워야 한다.<br />
+          단, 창문 너머로 찾아오는 손님 중 일부는 <b class="red-ink">사람이 아니다.</b>
         </p>
 
         <div class="howto-grid">
           <div class="howto-item">
-            <strong>1. 음료 제조</strong>
-            <span>컵 집기 → 좌측 원액 따르기 → 토핑 추가 → 블렌더 믹싱 → 정면 트레이 서빙</span>
+            <strong>① 음료 만드는 법</strong>
+            <span>컵 집기 → 좌측 원액 따르기 → 토핑 넣기 → 블렌더 믹싱 → 정면 트레이 서빙</span>
           </div>
           <div class="howto-item">
-            <strong>2. 기괴한 수칙</strong>
-            <span>손님의 얼굴·눈 깜박임·목 각도를 유심히 관찰하고 벽면의 야간 수칙을 지키세요.</span>
+            <strong>② 얼굴을 꼭 확인해!</strong>
+            <span>얼굴이 비었거나, 눈을 안 깜박이거나, 목이 꺾인 손님은 <b>수칙 공책</b>대로 대처할 것.</span>
           </div>
           <div class="howto-item">
-            <strong>3. 돌발 위협</strong>
-            <span>정전이 오면 뒤편 <b>차단기</b>를 올리고, 창문 노크·3안 손님은 <b>셔터</b>로 막으세요.</span>
+            <strong>③ 정전 &amp; 창문 노크</strong>
+            <span>불이 꺼지면 뒤편 <b>차단기</b>를 올리고, 유리를 두드리거나 눈이 3개면 <b>셔터</b>를 내려라.</span>
           </div>
         </div>
 
-        <button id="btn-start" class="btn-primary">야간 교대 시작하기</button>
+        <button id="btn-start" class="btn-sketch-primary">교대 일지 서명하고 시작하기 ✎</button>
       </div>
     </div>
 
-    <!-- Shift Rules Modal -->
+    <!-- Shift Rules Notebook Modal -->
     <div id="rules-modal" class="modal-screen hidden">
-      <div class="modal-card rules-card">
-        <h2>야간 근무 수칙 (전임자 메모)</h2>
-        <p class="muted">밤이 깊어질수록 더 많은 이상체가 찾아옵니다. 현재 일차에 해금된 수칙입니다.</p>
+      <div class="notebook-page rules-card">
+        <div class="stamp-badge">전임자가 피 묻은 손으로 남긴 메모</div>
+        <h2>야간 근무 수칙 공책</h2>
+        <p class="muted">밤이 지날수록 새로운 수칙이 추가된다. 절대로 어기지 마.</p>
         <ul id="rules-list" class="rules-list"></ul>
-        <button id="btn-close-rules" class="btn-primary">닫고 근무 계속하기 (R)</button>
+        <button id="btn-close-rules" class="btn-sketch-primary">공책 덮고 근무 계속하기 (R)</button>
       </div>
     </div>
 
-    <!-- Pause Modal -->
+    <!-- Pause Notebook Modal -->
     <div id="pause-modal" class="modal-screen hidden">
-      <div class="modal-card small-card">
-        <h2>일시정지</h2>
-        <p class="muted">시점 조작을 재개하려면 아래 버튼을 누르세요.</p>
+      <div class="notebook-page small-card">
+        <h2>잠깐 멈춤</h2>
+        <p class="muted">화면을 다시 잡으려면 아래 버튼을 눌러.</p>
         <div class="btn-stack">
-          <button id="btn-resume" class="btn-primary">계속 플레이</button>
-          <button id="btn-pause-rules" class="btn-secondary">야간 근무 수칙 보기</button>
-          <button id="btn-toggle-mute" class="btn-secondary">사운드: ON</button>
-          <button id="btn-restart-pause" class="btn-danger">처음부터 다시 시작</button>
+          <button id="btn-resume" class="btn-sketch-primary">다시 근무하기</button>
+          <button id="btn-pause-rules" class="btn-sketch-secondary">수칙 공책 펼쳐보기</button>
+          <button id="btn-toggle-mute" class="btn-sketch-secondary">소리: 켜짐</button>
+          <button id="btn-restart-pause" class="btn-sketch-danger">첫날부터 다시 쓰기</button>
         </div>
       </div>
     </div>
 
-    <!-- End-of-Shift Shop Modal -->
+    <!-- End-of-Shift Ledger (Shop) Modal -->
     <div id="shop-modal" class="modal-screen hidden">
-      <div class="modal-card shop-card">
+      <div class="notebook-page shop-card">
         <div class="shop-header">
           <div>
-            <div class="neon-badge" id="shop-day-badge">DAY 1 교대 종료 — 06:00</div>
-            <h2 id="shop-title">야간 정산 & 부스 업그레이드</h2>
+            <div class="stamp-badge" id="shop-day-badge">DAY 1 마감 — 06:00</div>
+            <h2 id="shop-title">심야 출납 장부 &amp; 부스 수리</h2>
           </div>
           <div class="shop-wallet-box">
-            <span class="label">보유 자금</span>
+            <span class="label">현재 보유 자금</span>
             <strong id="shop-wallet">₩0</strong>
           </div>
         </div>
@@ -171,19 +225,19 @@
         <div id="upgrade-grid" class="upgrade-grid"></div>
 
         <div class="shop-footer">
-          <button id="btn-next-day" class="btn-primary">다음 날 심야 교대 시작</button>
+          <button id="btn-next-day" class="btn-sketch-primary">다음 날 심야 교대 들어가기 →</button>
         </div>
       </div>
     </div>
 
-    <!-- Ending / Game Over Modal -->
+    <!-- Ending / Game Over Notebook Modal -->
     <div id="ending-modal" class="modal-screen hidden">
-      <div class="modal-card ending-card">
-        <div class="neon-badge" id="ending-badge">ENDING</div>
+      <div class="notebook-page ending-card">
+        <div class="stamp-badge" id="ending-badge">ENDING</div>
         <h2 id="ending-title">...</h2>
         <p id="ending-desc" class="ending-desc"></p>
         <div id="ending-stats" class="ending-stats"></div>
-        <button id="btn-play-again" class="btn-primary">새로운 계약서 쓰기 (다시 시작)</button>
+        <button id="btn-play-again" class="btn-sketch-primary">새 계약서에 서명하기 (다시 시작)</button>
       </div>
     </div>
   </div>
